@@ -1,0 +1,43 @@
+# Tags and publishes a GitHub Release when a new version reaches main (see VERSIONING.md).
+# Nothing happens unless package.json carries a version that has no tag yet.
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          read -r VERSION SPEC <<< "$(node tools/version.mjs current)"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "v$VERSION is already released; nothing to do."; exit 0
+          fi
+          node tools/version.mjs check
+          node tools/version.mjs notes "$VERSION" > notes.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" -m "LLP v$VERSION (spec $SPEC)" "$GITHUB_SHA"
+          git tag -a "impl/go/v$VERSION" -m "LLP Go host module v$VERSION" "$GITHUB_SHA"
+          TAGS="v$VERSION impl/go/v$VERSION"
+          if ! git rev-parse -q --verify "refs/tags/spec-v$SPEC" >/dev/null; then
+            git tag -a "spec-v$SPEC" -m "LLP specification $SPEC" "$GITHUB_SHA"
+            TAGS="$TAGS spec-v$SPEC"
+          fi
+          for t in $TAGS; do git push origin "refs/tags/$t"; done
+          gh release create "v$VERSION" --verify-tag --title "LLP v$VERSION (spec $SPEC)" --notes-file notes.md
