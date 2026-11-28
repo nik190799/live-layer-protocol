@@ -1,4 +1,6 @@
-# Live Layer Protocol (LLP) — v0 draft
+# Live Layer Protocol (LLP)
+
+**Version 0.1** (draft) · 2026-11-28
 
 Status: working draft, reference implementation in `host/llp-core.js`. Every rule below is exercised by `test/run.mjs` (section 6.1 by `test/sandbox.mjs`, section 10 by `test/hosts.mjs`, 10.5 by `test/channels.mjs`, section 12 by `test/fleet.mjs`, section 14 by `test/privacy.mjs` and `test/at-rest-hosts.mjs`). A second, independent host in Go (`impl/go`) and a shared conformance suite (`conformance/`) cover sections 3-9 and 12; see section 13 and `docs/CONFORMANCE.md`.
 
@@ -405,3 +407,9 @@ A data key is 32 random bytes. Every saved record is sealed with AES-256-GCM as 
 - Sensitive values are encrypted with the rest of the store; there is no per-key marking, and layers see plaintext while they run.
 - OS keystores are reached through a command the operator sets up; the reference code doesn't talk to keystore APIs or hardware keys itself, and only the command path is tested (with a stand-in command), not a real keystore.
 
+## 15. Versions
+
+- **This spec** has a version `MAJOR.MINOR`, shown at the top. It is separate from the **wire numbers** a document carries (the manifest's `"llp": 1`, the ABI and UI vocabulary named v0 in sections 7 and 8, keyring numbers). Wire numbers change only when old hosts must refuse new documents, never because the spec's version changed.
+- While the major number is 0, the spec is a draft. A new minor version (0.2) adds or changes rules and comes with new conformance vectors; it MUST keep passing the existing vectors unless a manifest opts in with a higher `llp` number. Corrections that don't change what a host must do keep the version.
+- 1.0 is cut only when the maintainer decides the spec is stable, not because of the size or number of changes.
+- Each spec version is tagged in git as `spec-v<version>`. How the repository's releases are numbered is in [VERSIONING.md](VERSIONING.md).

@@ -23,7 +23,8 @@ v0 and experimental. The protocol and APIs may still change.
 
 | Path | What it is |
 |---|---|
-| `SPEC.md` | Protocol draft: manifest, stream messages, swap rules, layer ABI, capability tiers |
+| `SPEC.md` | The protocol, version 0.1 (draft): manifest, stream messages, swap rules, layer ABI, capability tiers |
+| `VERSIONING.md`, `CHANGELOG.md` | How versions work, and what changed in each release |
 | `host/llp-core.js` | The host core. Same file runs in browsers and Node |
 | `host/node-host.mjs` | Headless Live Host (renders to the terminal) |
 | `tools/publisher.mjs` | Watches compiled layers, signs manifests, streams them over WebSocket |
@@ -225,6 +226,10 @@ cd impl/go && go build -o llp-host ./cmd/llp-host
 ```
 
 What the second implementation found in the spec, and what isn't covered yet (the server role), is in `docs/CONFORMANCE.md`.
+
+## Versions
+
+The code, the spec and the wire format each have their own number ([VERSIONING.md](VERSIONING.md)). LLP stays on 0.x until the spec is declared stable, and small changes are patch bumps. Every release is a git tag and a GitHub Release with its [CHANGELOG](CHANGELOG.md) entry, so any past iteration can be checked out and run again.
 
 ## Built on LLP: FLOW
 
